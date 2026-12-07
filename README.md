@@ -39,6 +39,7 @@ cd src/terraform_course/overview
 terraform init
 terraform plan
 terraform apply
+terraform destroy -auto-approve
 ```
 
 Review the plan before applying it. Terraform will ask you to confirm before creating resources.
