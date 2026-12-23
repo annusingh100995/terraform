@@ -47,3 +47,32 @@ variable "create_dns_zone" {
     default         = false
 }
 
+variable "domain" {
+    description  = "Domian for website"
+    type         = string
+    default      = ""
+}
+
+# RDS Variables
+
+variable "db_user" {
+    description     = "Username for DB"
+    type            = string
+}
+
+variable "db_pass" {
+    description     = "Password for DB"
+    type            = string
+    sensitive       = true
+}
+
+variable "db_name" {
+    description     = "Name of the database"
+    type            = string
+
+}
+
+variable "enable_dns" {
+    type        = bool
+    default     = false
+}

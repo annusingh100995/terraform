@@ -2,8 +2,21 @@ data "aws_vpc" "default_vpc"{
     default     = true
 }
 
-data "aws_subnet_ids" "default_subnet" {
+data "aws_subnets" "default_subnet" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default_vpc.id]
+  }
+}
+
+resource "aws_security_group" "alb" {
+    name        = "${var.app_name}-${var.environment_name}-alb"
     vpc_id      = data.aws_vpc.default_vpc.id
+}
+
+resource "aws_security_group" "instances" {
+    name        = "${var.app_name}=${var.environment_name}-instances"
+    vpc_id      = data.aws_vpc.default_vpc.id 
 }
 
 resource "aws_security_group_rule" "allow_http_inbound" {
@@ -17,11 +30,11 @@ resource "aws_security_group_rule" "allow_http_inbound" {
 }
 
 resource "aws_lb_listener" "http" {
-    load_balancer_arn       = aws_lb.load_balancer_arn
+    load_balancer_arn       = aws_lb.load_balancer.arn
     port                    = 80
     protocol                = "HTTP"
     default_action  {
-        type                = "fixed_response"
+        type                = "fixed-response"
 
         fixed_response {
             content_type    = "text/plain"
@@ -31,7 +44,7 @@ resource "aws_lb_listener" "http" {
     }
 }
 
-resource "aws_lb_target_group" "instance" {
+resource "aws_lb_target_group" "instances" {
     name            = "${var.app_name}-${var.environment_name}-tg"
     port            = 8080
     protocol        = "HTTP"
@@ -66,12 +79,13 @@ resource "aws_lb_listener_rule" "instances" {
 
     condition {
         path_pattern {
-            values = [*]
+            values = ["/*"]
         }
     }
 
     action  {
-        name = "${var.app_name}-${var.environment_name}-alb-security_group"
+        type                = "forward"
+        target_group_arn    = aws_lb_target_group.instances.arn
     }
 }
 
@@ -97,6 +111,6 @@ resource "aws_security_group_rule" "allow_alb_all_outbound" {
 resource "aws_lb" "load_balancer" {
     name                    = "${var.app_name}-${var.environment_name}-web-app-lb"
     load_balancer_type      = "application"
-    subnets                 = data.aws_subnet_ids.default_subnet.ids
+    subnets                 = data.aws_subnets.default_subnet.ids
     security_groups         = [aws_security_group.alb.id]
 }

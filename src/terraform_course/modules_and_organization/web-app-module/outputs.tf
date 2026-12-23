@@ -9,3 +9,7 @@ output "instance_2_ip_addr" {
 output "db_instance_addr" {
     value   = aws_db_instance.db_instance.address
 }
+
+output "load_balancer_dns_name" {
+    value = aws_lb.load_balancer.dns_name
+}
